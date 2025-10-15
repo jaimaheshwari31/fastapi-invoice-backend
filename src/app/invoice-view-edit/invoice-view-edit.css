@@ -1,0 +1,162 @@
+.invoice-container {
+  background: #f8f8fc;
+  border-radius: 13px;
+  padding: 28px 26px 30px 26px;
+  box-shadow: 0 0 18px #e0e2f6;
+  margin: 30px 0 12px 0;
+  max-width: 1150px;
+}
+
+.card-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 14px #efeef9;
+  padding: 26px 22px 17px 22px;
+  margin-bottom: 8px;
+  min-width: 240px;
+  flex: 1 1 300px;
+}
+
+.card-title {
+  font-size: 1.13rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #232120;
+  letter-spacing: 0.01em;
+}
+
+.label {
+  font-size: 1em;
+  color: #5d6271;
+  display: inline-block;
+  width: 140px;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.value {
+  font-size: 1em;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #222;
+  margin-left: 4px;
+}
+
+.item-table {
+  width: 99%;
+  margin-bottom: 14px;
+  background: #f8f7fa;
+  border-radius: 7px;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+.item-table td { padding: 6px 7px; }
+.item-table input { width: 110px; min-width:80px; max-width:200px; }
+
+input, select {
+  margin-bottom: 8px;
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid #d6dde3;
+  font-size: 1em;
+  background: #fafcff;
+  min-width: 120px;
+}
+input:focus, select:focus { outline: 2px solid #3796f0; }
+
+nav {
+  margin-bottom: 25px;
+}
+nav button {
+  margin-right: 13px;
+  padding: 8px 30px;
+  border-radius: 7px;
+  border: 1.5px solid #dfdab0;
+  background: #f5f3e6;
+  font-weight: 600;
+  font-size: 1.11em;
+  letter-spacing: 0.04em;
+  color: #372b0b;
+  transition: background 0.2s;
+}
+nav button.active, nav button:hover {
+  background: #fffacc;
+  border-color: #efc77a;
+}
+
+.update-btn {
+  background: #1744a1;
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 34px;
+  font-size: 1em;
+  margin: 19px 0 0 0;
+  transition: background 0.2s;
+  box-shadow: 0 3px 8px #c0ccf922;
+}
+.update-btn:hover { background: #2468ff; }
+
+/* Modal styles */
+.modal-backdrop {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(61, 63, 82, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  min-width: 390px;
+  max-width: 97vw;
+  box-shadow: 0 12px 60px #1d116155;
+  padding: 44px 38px 20px 38px;
+  animation: popin 0.16s;
+}
+@keyframes popin { from { transform: scale(0.84); opacity: 0;} to {transform:scale(1); opacity:1;} }
+.modal-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  margin-top: 26px;
+}
+.modal-save-btn {
+  background: #177036;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 11px 23px;
+  font-weight: bold;
+  font-size: 1em;
+}
+.modal-save-btn:hover { background: #1dc654; }
+.modal-close-btn {
+  background: #ac1717;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  padding: 11px 17px;
+  font-size: 1em;
+  font-weight: 500;
+}
+.modal-close-btn:hover { background: #dc6a67; }
+
+@media (max-width: 1050px) {
+  .card-row { flex-direction: column; gap: 13px; }
+  .card { min-width: 170px; }
+  .invoice-container { padding: 13px 4vw 22px 4vw;}
+}
+
+@media (max-width: 600px) {
+  .invoice-container { padding: 5px 2vw 10px 2vw; }
+  nav button { font-size: 1em; padding: 8px 12px; }
+  .modal-card { padding: 12vw 3vw 10vw 3vw; min-width: unset; }
+}

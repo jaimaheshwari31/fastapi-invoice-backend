@@ -1,0 +1,10 @@
+<h2>Invoice List</h2>
+<table>
+  <tr *ngFor="let file of files">
+    <td>{{ file }}</td>
+    <td>
+      <button (click)="onViewEdit(file)">View/Edit</button>
+    </td>
+  </tr>
+</table>
+<app-invoice-view-edit *ngIf="selectedFile" [filename]="selectedFile"></app-invoice-view-edit>

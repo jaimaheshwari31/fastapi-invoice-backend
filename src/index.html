@@ -6,8 +6,44 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body>
   <app-root></app-root>
 </body>
 </html>
+<!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Fetch Top Invoices</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #result { margin-top: 1em; border: 1px solid #eee; padding: 1em; background: #fafafa; }
+        pre { margin: 0; }
+    </style>
+</head>
+<body>
+    <h1>Fetch Top Invoices</h1>
+    <label for="topInput">Number of invoices to fetch:</label>
+    <input type="number" id="topInput" value="10" min="1" max="100" />
+    <button onclick="fetchInvoices()">Fetch Invoices</button>
+    <div id="result"></div>
+    <script>
+        function fetchInvoices() {
+            const top = document.getElementById('topInput').value || 10;
+            fetch('http://localhost:5000/invoice?top=' + top)
+                .then(response => response.json())
+                .then(data => {
+                    const resultDiv = document.getElementById('result');
+                    resultDiv.innerHTML = `<strong>Fetched ${data.count} invoices:</strong><pre>${JSON.stringify(data.invoices, null, 2)}</pre>`;
+                })
+                .catch(error => {
+                    document.getElementById('result').innerHTML = `<span style="color:red;">Error: ${error.message}</span>`;
+                });
+        }
+    </script>
+</body>
+</html> -->

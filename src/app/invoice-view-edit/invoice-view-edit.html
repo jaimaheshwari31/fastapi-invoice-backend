@@ -1,0 +1,192 @@
+<ng-container *ngIf="invoice; else loadingOrError">
+<div class="invoice-container">
+  <nav>
+    <button (click)="tabIndex=0" [class.active]="tabIndex===0">Invoice Info</button>
+    <button (click)="tabIndex=1" [class.active]="tabIndex===1">Items</button>
+    <button (click)="tabIndex=2" [class.active]="tabIndex===2">Additional Info</button>
+  </nav>
+
+  <!-- INVOICE INFO TAB -->
+  <div *ngIf="tabIndex===0">
+    <div class="card-row">
+      <div class="card">
+        <h3>Buyer</h3>
+        <div *ngFor="let key of buyerFields">
+          <span class="label">{{ key }}:</span>
+          <span class="value">{{ invoice.Body?.BuyerAddress?.[key] ?? '' }}</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Seller</h3>
+        <div *ngFor="let key of sellerFields">
+          <span class="label">{{ key }}:</span>
+          <span class="value">{{ invoice.Header?.Company?.[key] ?? '' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Invoice Summary</h3>
+        <div *ngFor="let key of summaryFields">
+          <span class="label">{{ key }}:</span>
+          <span class="value">{{ invoice.Footer?.Totals?.[key] ?? '' }}</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tax Details</h3>
+        <div *ngIf="getAllTaxFields().length > 0; else noTax">
+          <div *ngFor="let field of getAllTaxFields()">
+            <span class="label">{{ field.key }}:</span>
+            <span class="value">{{ field.value }}</span>
+          </div>
+        </div>
+        <ng-template #noTax>
+          <span>No tax details found.</span>
+        </ng-template>
+      </div>
+    </div>
+    <button class="update-btn" (click)="ensureModalEditObjects(); showModal = true">Update/Edit Invoice</button>
+  </div>
+
+  <!-- ITEMS TAB (with Sr. No., Description, HSN/SAC first) -->
+  <div *ngIf="tabIndex===1" class="card">
+    <h3>Items (Grid)</h3>
+    <table class="item-table" *ngIf="invoice.Body?.ItemsList && invoice.Body.ItemsList.length > 0">
+      <tr style="font-weight: bold; background: #f7f7f9;">
+        <td>Sr. No.</td>
+        <td>Description</td>
+        <td>HSN/SAC</td>
+        <td *ngFor="let key of objectKeys(invoice.Body.ItemsList[0])"
+            [hidden]="key === 'Description' || key === 'HSN/SAC'">
+          {{ key }}
+        </td>
+        <td>Remove</td>
+      </tr>
+      <tr *ngFor="let item of invoice.Body.ItemsList; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ item['Description'] }}</td>
+        <td>{{ item['HSN/SAC'] }}</td>
+        <td *ngFor="let key of objectKeys(item)"
+            [hidden]="key === 'Description' || key === 'HSN/SAC'">
+          {{ item[key] }}
+        </td>
+        <td>
+          <button disabled>Remove</button>
+        </td>
+      </tr>
+    </table>
+    <div *ngIf="!invoice.Body?.ItemsList || invoice.Body.ItemsList.length === 0">
+      <p>No items found for this invoice.</p>
+    </div>
+    <button class="update-btn" (click)="ensureModalEditObjects(); showModal = true">Update/Edit Items</button>
+  </div>
+
+  <!-- ADDITIONAL INFO TAB -->
+  <div *ngIf="tabIndex===2" class="card">
+    <h3>Additional Details</h3>
+    <div *ngFor="let field of getAdditionalFields()">
+      <label>{{ field.key }}:</label>
+      <span>{{ field.value }}</span>
+    </div>
+    <div *ngIf="getAdditionalFields().length === 0">
+      <span>No additional info available for this invoice.</span>
+    </div>
+    <button class="update-btn" (click)="ensureModalEditObjects(); showModal = true">Update/Edit Additional Info</button>
+  </div>
+
+  <!-- MODAL POPUP: edit per tab -->
+  <div class="modal-backdrop" *ngIf="showModal">
+    <div class="modal-card">
+      <h2>Edit ({{ getTabTitle(tabIndex) }})</h2>
+      <form (ngSubmit)="save(); showModal=false">
+        <ng-container [ngSwitch]="tabIndex">
+          <!-- Invoice Info Modal -->
+          <div *ngSwitchCase="0">
+            <h4>Buyer</h4>
+            <div *ngFor="let key of buyerFields">
+              <label>{{ key }}:</label>
+              <input [(ngModel)]="invoice.Body.BuyerAddress[key]" [name]="'edit-buyer-'+key">
+            </div>
+            <h4>Seller</h4>
+            <div *ngFor="let key of sellerFields">
+              <label>{{ key }}:</label>
+              <input [(ngModel)]="invoice.Header.Company[key]" [name]="'edit-seller-'+key">
+            </div>
+            <h4>Summary</h4>
+            <div *ngFor="let key of summaryFields">
+              <label>{{ key }}:</label>
+              <input [(ngModel)]="invoice.Footer.Totals[key]" [name]="'edit-summary-'+key">
+            </div>
+            <h4>Tax</h4>
+            <div *ngFor="let key of ['CGST','IGST','SGST','TotalTax']">
+              <label>{{ key }}:</label>
+              <input [(ngModel)]="invoice.Footer.TaxDetails[key]" [name]="'edit-tax-'+key">
+            </div>
+          </div>
+          <!-- Items Modal: Sr. No./Description/HSN first -->
+          <div *ngSwitchCase="1">
+            <h4>Items</h4>
+            <table *ngIf="invoice.Body?.ItemsList && invoice.Body.ItemsList.length > 0">
+              <tr>
+                <td>Sr. No.</td>
+                <td>Description</td>
+                <td>HSN/SAC</td>
+                <td *ngFor="let key of objectKeys(invoice.Body.ItemsList[0])"
+                    [hidden]="key === 'Description' || key === 'HSN/SAC'">
+                  {{ key }}
+                </td>
+                <td>Remove</td>
+              </tr>
+              <tr *ngFor="let item of invoice.Body.ItemsList; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>
+                  <input [(ngModel)]="item['Description']" [name]="'edit-item-Description-'+i">
+                </td>
+                <td>
+                  <input [(ngModel)]="item['HSN/SAC']" [name]="'edit-item-HSN-'+i">
+                </td>
+                <td *ngFor="let key of objectKeys(item)"
+                    [hidden]="key === 'Description' || key === 'HSN/SAC'">
+                  <input [(ngModel)]="item[key]" [name]="'edit-item-'+key+'-'+i">
+                </td>
+                <td>
+                  <button type="button" (click)="removeItem(i)">Remove</button>
+                </td>
+              </tr>
+            </table>
+            <button type="button" (click)="addItem()">Add Item</button>
+          </div>
+          <!-- Additional Info Modal -->
+          <div *ngSwitchCase="2">
+            <h4>Additional Info</h4>
+            <div *ngFor="let field of getAdditionalFields()">
+              <label>{{ field.key }}:</label>
+              <input [(ngModel)]="invoice.Footer[field.key]" [name]="'edit-footer-extra-'+field.key">
+              <button type="button" (click)="deleteAdditionalField(field.key)">Remove</button>
+            </div>
+            <div *ngIf="getAdditionalFields().length === 0">
+              <label>New key:</label>
+              <input [(ngModel)]="newAdditionalKey" name="new-additional-key">
+              <label>New value:</label>
+              <input [(ngModel)]="newAdditionalValue" name="new-additional-value">
+              <button type="button" (click)="addAdditionalField()">Add</button>
+            </div>
+          </div>
+        </ng-container>
+        <div class="modal-btn-row">
+          <button type="submit" class="modal-save-btn">Save</button>
+          <button type="button" (click)="showModal=false" class="modal-close-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</ng-container>
+<ng-template #loadingOrError>
+  <div *ngIf="loadError; else loading">
+    <p class="error">{{ loadError }}</p>
+  </div>
+  <ng-template #loading>
+    <p>Loading invoice data...</p>
+  </ng-template>
+</ng-template>
